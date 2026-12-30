@@ -9,7 +9,7 @@ const express_1 = __importDefault(require("express"));
 const cors_1 = __importDefault(require("cors"));
 const helmet_1 = __importDefault(require("helmet"));
 const compression_1 = __importDefault(require("compression"));
-const express_rate_limit_1 = __importDefault(require("express-rate-limit"));
+const express_rate_limit_1 = require("express-rate-limit");
 const path_1 = __importDefault(require("path"));
 const swagger_ui_express_1 = __importDefault(require("swagger-ui-express"));
 const node_1 = require("better-auth/node");
@@ -34,13 +34,13 @@ const createApp = () => {
     // Better Auth (Google OAuth & Session endpoints) — mounted before express.json()
     app.all('/api/oauth/*', (0, node_1.toNodeHandler)(auth_1.auth));
     // Rate limiting
-    const apiLimiter = (0, express_rate_limit_1.default)({
+    const apiLimiter = (0, express_rate_limit_1.rateLimit)({
         windowMs: 15 * 60 * 1000,
         max: 300,
         standardHeaders: true,
         legacyHeaders: false
     });
-    const authLimiter = (0, express_rate_limit_1.default)({
+    const authLimiter = (0, express_rate_limit_1.rateLimit)({
         windowMs: 15 * 60 * 1000,
         max: 30,
         standardHeaders: true,

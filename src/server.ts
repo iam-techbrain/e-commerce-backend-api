@@ -10,7 +10,7 @@ const bootstrap = async (): Promise<void> => {
   initSentry();
   await connectPrisma();
   getRedisClient();
-  initEmailQueue();
+  await initEmailQueue();
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {

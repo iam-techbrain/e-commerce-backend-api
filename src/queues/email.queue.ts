@@ -46,12 +46,32 @@ const processEmailJob = async (payload: EmailJobPayload): Promise<void> => {
 let emailQueue: Queue<EmailJobPayload> | null = null;
 let emailWorker: Worker<EmailJobPayload> | null = null;
 
-export const initEmailQueue = (): void => {
+export const initEmailQueue = async (): Promise<void> => {
   const redis = getRedisClient();
   if (!redis || !env.REDIS_URL) return;
 
+  try {
+    const info = await redis.info('server');
+    const match = info.match(/redis_version:(\d+)\.(\d+)\.(\d+)/);
+    if (match) {
+      const major = Number(match[1]);
+      if (major < 5) {
+        logger.warn(
+          { redisVersion: `${match[1]}.${match[2]}.${match[3]}` },
+          'BullMQ requires Redis >= 5.0.0. Using direct email fallback while ioredis caching stays active.'
+        );
+        return;
+      }
+    }
+  } catch {
+    return;
+  }
+
   emailQueue = new Queue<EmailJobPayload>('email-notifications', {
     connection: { url: env.REDIS_URL }
+  });
+  emailQueue.on('error', (err) => {
+    logger.warn({ err: err.message }, 'BullMQ queue error');
   });
 
   emailWorker = new Worker<EmailJobPayload>(
@@ -61,6 +81,10 @@ export const initEmailQueue = (): void => {
     },
     { connection: { url: env.REDIS_URL } }
   );
+
+  emailWorker.on('error', (err) => {
+    logger.warn({ err: err.message }, 'BullMQ worker error');
+  });
 
   emailWorker.on('failed', (job, err) => {
     logger.error({ jobId: job?.id, err: err.message }, 'Email queue job failed');

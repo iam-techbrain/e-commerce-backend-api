@@ -15,5 +15,9 @@ export const logger = pino({
 
 export const httpLogger = pinoHttp({
   logger,
-  autoLogging: env.NODE_ENV !== 'test'
+  autoLogging: env.NODE_ENV !== 'test',
+  serializers: {
+    req: (req) => ({ method: req.method, url: req.url }),
+    res: (res) => ({ statusCode: res.statusCode })
+  }
 });

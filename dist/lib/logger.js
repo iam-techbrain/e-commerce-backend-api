@@ -19,6 +19,10 @@ exports.logger = (0, pino_1.default)({
 });
 exports.httpLogger = (0, pino_http_1.default)({
     logger: exports.logger,
-    autoLogging: env_1.env.NODE_ENV !== 'test'
+    autoLogging: env_1.env.NODE_ENV !== 'test',
+    serializers: {
+        req: (req) => ({ method: req.method, url: req.url }),
+        res: (res) => ({ statusCode: res.statusCode })
+    }
 });
 //# sourceMappingURL=logger.js.map

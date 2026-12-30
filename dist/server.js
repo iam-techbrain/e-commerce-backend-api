@@ -11,7 +11,7 @@ const bootstrap = async () => {
     (0, sentry_1.initSentry)();
     await (0, prisma_1.connectPrisma)();
     (0, redis_1.getRedisClient)();
-    (0, email_queue_1.initEmailQueue)();
+    await (0, email_queue_1.initEmailQueue)();
     const app = (0, app_1.createApp)();
     const server = app.listen(env_1.env.PORT, () => {
         logger_1.logger.info(`Server running on http://localhost:${env_1.env.PORT} (${env_1.env.NODE_ENV})`);
