@@ -68,7 +68,7 @@ class SubCategoryController {
         return res.status(400).json(formatResponse(false, 'A subcategory with this name already exists!'));
       }
 
-      const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
+      const imageUrl = req.file ? (req.file.relativeUrl || `/uploads/${req.file.filename}`) : null;
 
       const subCategory = await prisma.subCategory.create({
         data: {
@@ -102,7 +102,7 @@ class SubCategoryController {
       const updateData = {};
       if (name) updateData.name = name;
       if (description !== undefined) updateData.description = description;
-      if (req.file) updateData.imageUrl = `/uploads/${req.file.filename}`;
+      if (req.file) updateData.imageUrl = req.file.relativeUrl || `/uploads/${req.file.filename}`;
       if (categoryId) {
         const pId = parseInt(categoryId);
         const parentCategory = await prisma.category.findUnique({ where: { id: pId } });

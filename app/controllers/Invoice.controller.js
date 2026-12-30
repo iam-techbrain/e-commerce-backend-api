@@ -8,9 +8,10 @@ class InvoiceController {
     try {
       const orderId = parseInt(req.params.orderId);
       const userId = parseInt(req.user.id);
+      const isAdmin = (req.user.role || '').toUpperCase() === 'ADMIN';
 
       const order = await prisma.order.findFirst({
-        where: { id: orderId, userId },
+        where: isAdmin ? { id: orderId } : { id: orderId, userId },
         include: { user: true, address: true, items: { include: { product: true } } }
       });
 

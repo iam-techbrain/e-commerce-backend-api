@@ -1,6 +1,8 @@
 const express = require('express');
 const ReviewController = require('../controllers/Review.controller');
 const verifyToken = require('../middleware/Auth.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { reviewSchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -61,7 +63,7 @@ router.get('/product/:productId', ReviewController.getProductReviews);
  *       201:
  *         description: Review submitted successfully
  */
-router.post('/', verifyToken, ReviewController.addReview);
+router.post('/', verifyToken, validateBody(reviewSchemas.add), ReviewController.addReview);
 
 /**
  * @swagger

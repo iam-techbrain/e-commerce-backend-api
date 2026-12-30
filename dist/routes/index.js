@@ -1,0 +1,40 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.registerRoutes = void 0;
+const auth_routes_1 = __importDefault(require("./auth.routes"));
+const user_routes_1 = __importDefault(require("./user.routes"));
+const address_routes_1 = __importDefault(require("./address.routes"));
+const category_routes_1 = __importDefault(require("./category.routes"));
+const subcategory_routes_1 = __importDefault(require("./subcategory.routes"));
+const brand_routes_1 = __importDefault(require("./brand.routes"));
+const product_routes_1 = __importDefault(require("./product.routes"));
+const cart_routes_1 = __importDefault(require("./cart.routes"));
+const wishlist_routes_1 = __importDefault(require("./wishlist.routes"));
+const coupon_routes_1 = __importDefault(require("./coupon.routes"));
+const order_routes_1 = __importDefault(require("./order.routes"));
+const review_routes_1 = __importDefault(require("./review.routes"));
+const attribute_routes_1 = __importDefault(require("./attribute.routes"));
+const lookup_routes_1 = __importDefault(require("./lookup.routes"));
+const dashboard_routes_1 = __importDefault(require("./dashboard.routes"));
+const registerRoutes = (app) => {
+    app.use('/api/auth', auth_routes_1.default);
+    app.use('/api/users', user_routes_1.default);
+    app.use('/api/addresses', address_routes_1.default);
+    app.use('/api/categories', category_routes_1.default);
+    app.use('/api/subcategories', subcategory_routes_1.default);
+    app.use('/api/brands', brand_routes_1.default);
+    app.use('/api/products', product_routes_1.default);
+    app.use('/api/cart', cart_routes_1.default);
+    app.use('/api/wishlist', wishlist_routes_1.default);
+    app.use('/api/coupons', coupon_routes_1.default);
+    app.use('/api/orders', order_routes_1.default);
+    app.use('/api/reviews', review_routes_1.default);
+    app.use('/api/attributes', attribute_routes_1.default);
+    app.use('/api/lookups', lookup_routes_1.default);
+    app.use('/api/dashboard', dashboard_routes_1.default);
+};
+exports.registerRoutes = registerRoutes;
+//# sourceMappingURL=index.js.map

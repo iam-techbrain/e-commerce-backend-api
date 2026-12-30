@@ -1,0 +1,34 @@
+import type { Express } from 'express';
+import authRoutes from './auth.routes';
+import userRoutes from './user.routes';
+import addressRoutes from './address.routes';
+import categoryRoutes from './category.routes';
+import subCategoryRoutes from './subcategory.routes';
+import brandRoutes from './brand.routes';
+import productRoutes from './product.routes';
+import cartRoutes from './cart.routes';
+import wishlistRoutes from './wishlist.routes';
+import couponRoutes from './coupon.routes';
+import orderRoutes from './order.routes';
+import reviewRoutes from './review.routes';
+import attributeRoutes from './attribute.routes';
+import lookupRoutes from './lookup.routes';
+import dashboardRoutes from './dashboard.routes';
+
+export const registerRoutes = (app: Express): void => {
+  app.use('/api/auth', authRoutes);
+  app.use('/api/users', userRoutes);
+  app.use('/api/addresses', addressRoutes);
+  app.use('/api/categories', categoryRoutes);
+  app.use('/api/subcategories', subCategoryRoutes);
+  app.use('/api/brands', brandRoutes);
+  app.use('/api/products', productRoutes);
+  app.use('/api/cart', cartRoutes);
+  app.use('/api/wishlist', wishlistRoutes);
+  app.use('/api/coupons', couponRoutes);
+  app.use('/api/orders', orderRoutes);
+  app.use('/api/reviews', reviewRoutes);
+  app.use('/api/attributes', attributeRoutes);
+  app.use('/api/lookups', lookupRoutes);
+  app.use('/api/dashboard', dashboardRoutes);
+};

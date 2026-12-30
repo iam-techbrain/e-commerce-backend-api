@@ -1,6 +1,8 @@
 const express = require('express');
 const WishlistController = require('../controllers/Wishlist.controller');
 const verifyToken = require('../middleware/Auth.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { wishlistSchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -48,6 +50,6 @@ router.get('/', verifyToken, WishlistController.getWishlist);
  *       200:
  *         description: Toggled wishlist status
  */
-router.post('/toggle', verifyToken, WishlistController.toggleWishlist);
+router.post('/toggle', verifyToken, validateBody(wishlistSchemas.toggle), WishlistController.toggleWishlist);
 
 module.exports = router;

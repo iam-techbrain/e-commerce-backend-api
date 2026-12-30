@@ -13,7 +13,7 @@ class DashboardController {
 
       // 2. Total Counts
       const totalOrders = await prisma.order.count();
-      const totalUsers = await prisma.user.count({ where: { role: 'USER' } });
+      const totalUsers = await prisma.user.count({ where: { role: { not: 'ADMIN' } } });
       const totalProducts = await prisma.product.count();
       const lowStockProductsCount = await prisma.product.count({ where: { stock: { lte: 5 } } });
 

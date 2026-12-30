@@ -2,6 +2,8 @@ const express = require('express');
 const AuthController = require('../controllers/Auth.controller');
 const UserController = require('../controllers/User.controller');
 const verifyToken = require('../middleware/Auth.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { authSchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -44,7 +46,7 @@ const router = express.Router();
  *       400:
  *         description: Missing fields or Email already exists
  */
-router.post('/register', AuthController.register);
+router.post('/register', validateBody(authSchemas.register), AuthController.register);
 
 /**
  * @swagger
@@ -76,7 +78,7 @@ router.post('/register', AuthController.register);
  *       404:
  *         description: User Not Found
  */
-router.post('/login', AuthController.login);
+router.post('/login', validateBody(authSchemas.login), AuthController.login);
 
 /**
  * @swagger

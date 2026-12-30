@@ -1,28 +1,72 @@
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 model User {
-  id        Int        @id @default(autoincrement())
-  username  String     @unique
-  email     String     @unique
-  password  String
-  phone     String?
-  role      String     @default("USER") // USER or ADMIN
-  gender    String?    @default("male")
-  avatar    String?
-  addresses Address[]
-  cart      Cart?
-  orders    Order[]
-  reviews   Review[]
-  wishlists Wishlist[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id            Int        @id @default(autoincrement())
+  username      String     @unique
+  name          String?
+  email         String     @unique
+  emailVerified Boolean    @default(false)
+  password      String?
+  phone         String?
+  role          String     @default("CUSTOMER") // CUSTOMER or ADMIN
+  gender        String?    @default("male")
+  avatar        String?
+  image         String?
+  addresses     Address[]
+  cart          Cart?
+  orders        Order[]
+  reviews       Review[]
+  wishlists     Wishlist[]
+  sessions      Session[]
+  accounts      Account[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                Int
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
 }
 
 model Address {
@@ -46,6 +90,7 @@ model Address {
 model Category {
   id            Int           @id @default(autoincrement())
   name          String        @unique
+  slug          String?       @unique
   description   String?
   imageUrl      String?
   subcategories SubCategory[]
@@ -57,6 +102,7 @@ model Category {
 model SubCategory {
   id          Int       @id @default(autoincrement())
   name        String    @unique
+  slug        String?   @unique
   description String?
   imageUrl    String?
   categoryId  Int
@@ -69,6 +115,7 @@ model SubCategory {
 model Brand {
   id          Int       @id @default(autoincrement())
   name        String    @unique
+  slug        String?   @unique
   description String?
   logoUrl     String?
   products    Product[]
@@ -79,6 +126,7 @@ model Brand {
 model Product {
   id            Int              @id @default(autoincrement())
   name          String
+  slug          String?          @unique
   sku           String?          @unique
   description   String?
   mrp           Float?           // Original Strike-through MRP Price (e.g. 17999)

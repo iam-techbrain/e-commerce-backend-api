@@ -27,4 +27,18 @@ const verifyToken = (req, res, next) => {
   }
 };
 
+/**
+ * Role-based Access Control Middleware (Admin Only)
+ */
+const requireAdmin = (req, res, next) => {
+  if (!req.user || (req.user.role || '').toUpperCase() !== 'ADMIN') {
+    return res.status(403).json(
+      formatResponse(false, 'Access Denied! Admin privileges required.')
+    );
+  }
+  next();
+};
+
 module.exports = verifyToken;
+module.exports.verifyToken = verifyToken;
+module.exports.requireAdmin = requireAdmin;

@@ -1,6 +1,8 @@
 const express = require('express');
 const CouponController = require('../controllers/Coupon.controller');
-const verifyToken = require('../middleware/Auth.middleware');
+const { verifyToken, requireAdmin } = require('../middleware/Auth.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { couponSchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -67,7 +69,7 @@ router.get('/', CouponController.getAll);
  *       201:
  *         description: Coupon created successfully
  */
-router.post('/', verifyToken, CouponController.create);
+router.post('/', verifyToken, requireAdmin, validateBody(couponSchemas.create), CouponController.create);
 
 /**
  * @swagger
@@ -97,7 +99,7 @@ router.post('/', verifyToken, CouponController.create);
  *       400:
  *         description: Invalid, expired, or min order limit error
  */
-router.post('/apply', CouponController.applyCoupon);
+router.post('/apply', validateBody(couponSchemas.apply), CouponController.applyCoupon);
 
 /**
  * @swagger
@@ -117,6 +119,6 @@ router.post('/apply', CouponController.applyCoupon);
  *       200:
  *         description: Coupon deleted
  */
-router.delete('/:id', verifyToken, CouponController.delete);
+router.delete('/:id', verifyToken, requireAdmin, CouponController.delete);
 
 module.exports = router;

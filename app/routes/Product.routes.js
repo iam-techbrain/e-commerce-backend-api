@@ -1,7 +1,9 @@
 const express = require('express');
 const ProductController = require('../controllers/Product.controller');
 const { upload, uploadExcel } = require('../middleware/Upload.middleware');
-const verifyToken = require('../middleware/Auth.middleware');
+const { verifyToken, requireAdmin } = require('../middleware/Auth.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { productSchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -9,7 +11,7 @@ const router = express.Router();
 router.get('/sample-template', ProductController.getSampleTemplate);
 
 // Bulk Upload Products via Excel / CSV (Max 50 products per batch, Protected)
-router.post('/bulk-upload', verifyToken, uploadExcel.single('file'), ProductController.bulkUpload);
+router.post('/bulk-upload', verifyToken, requireAdmin, uploadExcel.single('file'), ProductController.bulkUpload);
 
 /**
  * @swagger
@@ -78,7 +80,7 @@ router.get('/', ProductController.getAll);
  *       200:
  *         description: Low stock products list
  */
-router.get('/low-stock', verifyToken, ProductController.getLowStockProducts);
+router.get('/low-stock', verifyToken, requireAdmin, ProductController.getLowStockProducts);
 
 /**
  * @swagger
@@ -135,7 +137,7 @@ router.get('/:id', ProductController.getById);
  *       201:
  *         description: Product created successfully
  */
-router.post('/', verifyToken, upload.product.single('image'), ProductController.create);
+router.post('/', verifyToken, requireAdmin, upload.product.single('image'), validateBody(productSchemas.create), ProductController.create);
 
 /**
  * @swagger
@@ -176,7 +178,7 @@ router.post('/', verifyToken, upload.product.single('image'), ProductController.
  *       200:
  *         description: Product updated successfully
  */
-router.put('/:id', verifyToken, upload.product.single('image'), ProductController.update);
+router.put('/:id', verifyToken, requireAdmin, upload.product.single('image'), validateBody(productSchemas.update, { allowAtLeastOne: true }), ProductController.update);
 
 /**
  * @swagger
@@ -196,7 +198,7 @@ router.put('/:id', verifyToken, upload.product.single('image'), ProductControlle
  *       200:
  *         description: Product deleted successfully
  */
-router.delete('/:id', verifyToken, ProductController.delete);
+router.delete('/:id', verifyToken, requireAdmin, ProductController.delete);
 
 // Variant Management Endpoints (Protected)
 router.post('/:id/variants', verifyToken, ProductController.addVariant);

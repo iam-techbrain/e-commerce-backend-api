@@ -1,7 +1,9 @@
 const express = require('express');
 const OrderController = require('../controllers/Order.controller');
 const InvoiceController = require('../controllers/Invoice.controller');
-const verifyToken = require('../middleware/Auth.middleware');
+const { verifyToken, requireAdmin } = require('../middleware/Auth.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { orderSchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -37,7 +39,7 @@ const router = express.Router();
  *       201:
  *         description: Order created with Razorpay Order details
  */
-router.post('/create', verifyToken, OrderController.createOrder);
+router.post('/create', verifyToken, validateBody(orderSchemas.create), OrderController.createOrder);
 
 /**
  * @swagger
@@ -68,8 +70,8 @@ router.post('/create', verifyToken, OrderController.createOrder);
  *       200:
  *         description: Payment verified, stock decremented, and order marked PAID
  */
-router.post('/verify', verifyToken, OrderController.verifyPayment);
-router.post('/verify-payment', verifyToken, OrderController.verifyPayment);
+router.post('/verify', verifyToken, validateBody(orderSchemas.verify), OrderController.verifyPayment);
+router.post('/verify-payment', verifyToken, validateBody(orderSchemas.verify), OrderController.verifyPayment);
 
 /**
  * @swagger
@@ -97,7 +99,7 @@ router.get('/my-orders', verifyToken, OrderController.getUserOrders);
  *       200:
  *         description: List of all store orders
  */
-router.get('/admin/all', verifyToken, OrderController.getAllOrdersAdmin);
+router.get('/admin/all', verifyToken, requireAdmin, OrderController.getAllOrdersAdmin);
 
 /**
  * @swagger
@@ -169,7 +171,7 @@ router.get('/:id', verifyToken, OrderController.getOrderDetails);
  *       200:
  *         description: Order status updated
  */
-router.put('/:id/status', verifyToken, OrderController.updateOrderStatusAdmin);
+router.put('/:id/status', verifyToken, requireAdmin, validateBody(orderSchemas.updateStatus), OrderController.updateOrderStatusAdmin);
 
 /**
  * @swagger

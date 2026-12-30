@@ -1,6 +1,8 @@
 const express = require('express');
 const CartController = require('../controllers/Cart.controller');
 const verifyToken = require('../middleware/Auth.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { cartSchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -53,7 +55,7 @@ router.get('/', verifyToken, CartController.getCart);
  *       400:
  *         description: Stock limit exceeded
  */
-router.post('/', verifyToken, CartController.addItem);
+router.post('/', verifyToken, validateBody(cartSchemas.addItem), CartController.addItem);
 
 /**
  * @swagger
@@ -84,7 +86,21 @@ router.post('/', verifyToken, CartController.addItem);
  *       200:
  *         description: Cart item quantity updated
  */
-router.put('/:itemId', verifyToken, CartController.updateQuantity);
+router.put('/:itemId', verifyToken, validateBody(cartSchemas.updateQuantity), CartController.updateQuantity);
+
+/**
+ * @swagger
+ * /api/cart/clear:
+ *   delete:
+ *     summary: Clear all items from cart (Protected)
+ *     tags: [Cart]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Cart cleared
+ */
+router.delete('/clear', verifyToken, CartController.clearCart);
 
 /**
  * @swagger
@@ -105,19 +121,5 @@ router.put('/:itemId', verifyToken, CartController.updateQuantity);
  *         description: Cart item removed
  */
 router.delete('/:itemId', verifyToken, CartController.removeItem);
-
-/**
- * @swagger
- * /api/cart/clear:
- *   delete:
- *     summary: Clear all items from cart (Protected)
- *     tags: [Cart]
- *     security:
- *       - BearerAuth: []
- *     responses:
- *       200:
- *         description: Cart cleared
- */
-router.delete('/clear', verifyToken, CartController.clearCart);
 
 module.exports = router;

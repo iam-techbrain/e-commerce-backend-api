@@ -39,6 +39,12 @@ class UserController {
   static async updateUser(req, res, next) {
     try {
       const id = parseInt(req.params.id);
+      const isAdmin = (req.user.role || '').toUpperCase() === 'ADMIN';
+
+      if (!isAdmin && parseInt(req.user.id) !== id) {
+        return res.status(403).json(formatResponse(false, 'Access Denied! You can only update your own profile.'));
+      }
+
       const { username, email, phone, role, gender, avatar, password, currentPassword } = req.body;
 
       const user = await prisma.user.findUnique({ where: { id } });
@@ -50,22 +56,29 @@ class UserController {
       if (username !== undefined) updateData.username = username;
       if (email !== undefined) updateData.email = email;
       if (phone !== undefined) updateData.phone = phone;
-      if (role !== undefined) updateData.role = role;
+      if (role !== undefined && isAdmin) {
+        updateData.role = role.toString().toUpperCase();
+      }
       if (gender !== undefined) {
         updateData.gender = gender;
         // If avatar not explicitly specified as custom external url, auto-link gender avatar
-        if (avatar === undefined && (!user.avatar || user.avatar.includes('/avatars/'))) {
-          updateData.avatar = gender.toLowerCase() === 'female' ? '/avatars/female.avif' : '/avatars/male.avif';
+        if (avatar === undefined && (!user.avatar || user.avatar.includes('/avatars/') || user.avatar.includes('/uploads/users/'))) {
+          updateData.avatar = gender.toLowerCase() === 'female'
+            ? '/uploads/users/female-avatar.avif'
+            : '/uploads/users/male-avatar.avif';
         }
       }
       if (req.file) {
-        updateData.avatar = `/uploads/${req.file.filename}`;
+        updateData.avatar = req.file.relativeUrl || `/uploads/${req.file.filename}`;
       } else if (avatar !== undefined) {
         updateData.avatar = avatar;
       }
 
       if (password) {
-        if (currentPassword) {
+        if (!isAdmin) {
+          if (!currentPassword) {
+            return res.status(400).json(formatResponse(false, 'Current password is required to set a new password!'));
+          }
           const isMatch = await bcrypt.compare(currentPassword, user.password);
           if (!isMatch) {
             return res.status(400).json(formatResponse(false, 'Current password is incorrect!'));

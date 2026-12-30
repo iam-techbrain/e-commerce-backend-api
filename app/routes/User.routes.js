@@ -1,7 +1,9 @@
 const express = require('express');
 const UserController = require('../controllers/User.controller');
-const verifyToken = require('../middleware/Auth.middleware');
+const { verifyToken, requireAdmin } = require('../middleware/Auth.middleware');
 const upload = require('../middleware/Upload.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { userSchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -24,7 +26,7 @@ const router = express.Router();
  *       200:
  *         description: List of users
  */
-router.get('/', verifyToken, UserController.getAllUsers);
+router.get('/', verifyToken, requireAdmin, UserController.getAllUsers);
 
 /**
  * @swagger
@@ -70,7 +72,7 @@ router.get('/profile', verifyToken, UserController.getProfile);
  *       200:
  *         description: User updated successfully
  */
-router.put('/:id', verifyToken, upload.single('avatar'), UserController.updateUser);
+router.put('/:id', verifyToken, upload.single('avatar'), validateBody(userSchemas.update, { allowAtLeastOne: true }), UserController.updateUser);
 
 /**
  * @swagger
@@ -90,6 +92,6 @@ router.put('/:id', verifyToken, upload.single('avatar'), UserController.updateUs
  *       200:
  *         description: User deleted successfully
  */
-router.delete('/:id', verifyToken, UserController.deleteUser);
+router.delete('/:id', verifyToken, requireAdmin, UserController.deleteUser);
 
 module.exports = router;

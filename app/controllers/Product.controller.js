@@ -12,7 +12,8 @@ class ProductController {
       const categoryId = req.query.categoryId ? parseInt(req.query.categoryId) : undefined;
       const subCategoryId = req.query.subCategoryId ? parseInt(req.query.subCategoryId) : undefined;
       const brandId = req.query.brandId ? parseInt(req.query.brandId) : undefined;
-      const sortBy = req.query.sortBy || 'createdAt';
+      const allowedSortFields = ['createdAt', 'updatedAt', 'price', 'mrp', 'stock', 'name'];
+      const sortBy = allowedSortFields.includes(req.query.sortBy) ? req.query.sortBy : 'createdAt';
       const sortOrder = req.query.sortOrder === 'asc' ? 'asc' : 'desc';
 
       const skip = (page - 1) * limit;

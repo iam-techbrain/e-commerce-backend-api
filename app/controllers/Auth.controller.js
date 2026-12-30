@@ -41,13 +41,14 @@ class AuthController {
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(password, salt);
 
-      const assignedRole = (role && ['ADMIN', 'CUSTOMER', 'USER'].includes(role.toString().toUpperCase())) 
-        ? role.toString().toUpperCase() 
-        : 'CUSTOMER';
+      // Always assign CUSTOMER on public registration to prevent privilege escalation
+      const assignedRole = 'CUSTOMER';
 
       // Auto-assign avatar matching the selected gender (.avif format)
       const selectedGender = gender.toString().toLowerCase() === 'female' ? 'female' : 'male';
-      const assignedAvatar = selectedGender === 'female' ? '/avatars/female.avif' : '/avatars/male.avif';
+      const assignedAvatar = selectedGender === 'female'
+        ? '/uploads/users/female-avatar.avif'
+        : '/uploads/users/male-avatar.avif';
 
       const newUser = await prisma.user.create({
         data: {
@@ -111,7 +112,7 @@ class AuthController {
             phone: user.phone || null,
             role: user.role,
             gender: user.gender || 'male',
-            avatar: user.avatar || ((user.gender || 'male').toLowerCase() === 'female' ? '/avatars/female.avif' : '/avatars/male.avif')
+            avatar: user.avatar || ((user.gender || 'male').toLowerCase() === 'female' ? '/uploads/users/female-avatar.avif' : '/uploads/users/male-avatar.avif')
           }
         })
       );

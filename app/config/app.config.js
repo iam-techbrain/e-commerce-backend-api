@@ -6,11 +6,11 @@ module.exports = {
   corsOrigin: process.env.CORS_ORIGIN || '*',
   supportEmail: process.env.SUPPORT_EMAIL || 'afzal@schooldigitalised.com',
   jwt: {
-    secret: process.env.JWT_SECRET || 'fallback_secret_key_123',
+    secret: process.env.JWT_SECRET || 'dev_jwt_secret_change_in_production',
     expiresIn: process.env.JWT_EXPIRES_IN || '24h'
   },
   razorpay: {
-    keyId: process.env.RAZORPAY_KEY_ID || 'rzp_test_U8x8IJzoiGUV9Q',
-    keySecret: process.env.RAZORPAY_KEY_SECRET || 'E0SuPWhDjPy4w6kAmibbmEAA'
+    keyId: process.env.RAZORPAY_KEY_ID || '',
+    keySecret: process.env.RAZORPAY_KEY_SECRET || ''
   }
 };

@@ -1,7 +1,9 @@
 const express = require('express');
 const CategoryController = require('../controllers/Category.controller');
 const upload = require('../middleware/Upload.middleware');
-const verifyToken = require('../middleware/Auth.middleware');
+const { verifyToken, requireAdmin } = require('../middleware/Auth.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { categorySchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -69,7 +71,7 @@ router.get('/:id', CategoryController.getById);
  *       201:
  *         description: Category created successfully
  */
-router.post('/', verifyToken, upload.category.single('image'), CategoryController.create);
+router.post('/', verifyToken, requireAdmin, upload.category.single('image'), validateBody(categorySchemas.create), CategoryController.create);
 
 /**
  * @swagger
@@ -102,7 +104,7 @@ router.post('/', verifyToken, upload.category.single('image'), CategoryControlle
  *       200:
  *         description: Category updated successfully
  */
-router.put('/:id', verifyToken, upload.category.single('image'), CategoryController.update);
+router.put('/:id', verifyToken, requireAdmin, upload.category.single('image'), validateBody(categorySchemas.update, { allowAtLeastOne: true }), CategoryController.update);
 
 /**
  * @swagger
@@ -124,6 +126,6 @@ router.put('/:id', verifyToken, upload.category.single('image'), CategoryControl
  *       400:
  *         description: Cannot delete category! Products exist in this category.
  */
-router.delete('/:id', verifyToken, CategoryController.delete);
+router.delete('/:id', verifyToken, requireAdmin, CategoryController.delete);
 
 module.exports = router;

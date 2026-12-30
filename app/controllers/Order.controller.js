@@ -6,11 +6,16 @@ const { formatResponse } = require('../helpers/App.helper');
 const Logger = require('../utils/Logger.util');
 const EmailService = require('../utils/Email.util');
 
-// Initialize Razorpay SDK instance
-const razorpay = new Razorpay({
-  key_id: appConfig.razorpay.keyId,
-  key_secret: appConfig.razorpay.keySecret
-});
+// Lazy Razorpay SDK initializer so server starts cleanly even if keys are not configured
+const getRazorpayClient = () => {
+  if (!appConfig.razorpay.keyId || !appConfig.razorpay.keySecret) {
+    return null;
+  }
+  return new Razorpay({
+    key_id: appConfig.razorpay.keyId,
+    key_secret: appConfig.razorpay.keySecret
+  });
+};
 
 class OrderController {
   // 1. Create Razorpay Order (Checkout Step 1)
@@ -71,9 +76,16 @@ class OrderController {
 
       // Coupon Discount Calculation
       let discountAmount = 0;
+      let appliedCouponId = null;
       if (couponCode) {
         const coupon = await prisma.coupon.findUnique({ where: { code: couponCode.toUpperCase() } });
-        if (coupon && coupon.isActive && new Date() <= new Date(coupon.expiryDate) && subtotal >= coupon.minOrderValue) {
+        if (
+          coupon &&
+          coupon.isActive &&
+          new Date() <= new Date(coupon.expiryDate) &&
+          coupon.timesUsed < coupon.usageLimit &&
+          subtotal >= coupon.minOrderValue
+        ) {
           if (coupon.discountType === 'PERCENTAGE') {
             discountAmount = (subtotal * coupon.discountValue) / 100;
             if (coupon.maxDiscountAmount && discountAmount > coupon.maxDiscountAmount) {
@@ -82,6 +94,8 @@ class OrderController {
           } else {
             discountAmount = coupon.discountValue;
           }
+          discountAmount = Math.min(discountAmount, subtotal);
+          appliedCouponId = coupon.id;
         }
       }
 
@@ -90,6 +104,11 @@ class OrderController {
       const finalAmount = Math.round((subtotal - discountAmount + shippingFee + taxAmount) * 100) / 100;
 
       // Create Razorpay Order
+      const razorpay = getRazorpayClient();
+      if (!razorpay) {
+        return res.status(500).json(formatResponse(false, 'Razorpay credentials are not configured on the server.'));
+      }
+
       const razorpayOrderOptions = {
         amount: Math.round(finalAmount * 100), // Amount in paise (1 INR = 100 paise)
         currency: 'INR',
@@ -131,6 +150,13 @@ class OrderController {
         },
         include: { items: { include: { product: true, variant: true } }, address: true, user: true }
       });
+
+      if (appliedCouponId) {
+        await prisma.coupon.update({
+          where: { id: appliedCouponId },
+          data: { timesUsed: { increment: 1 } }
+        });
+      }
 
       return res.status(201).json(
         formatResponse(true, 'Razorpay Order created successfully!', {
@@ -185,6 +211,18 @@ class OrderController {
 
       if (!order) {
         return res.status(404).json(formatResponse(false, 'Order not found in database!'));
+      }
+
+      if (order.paymentStatus === 'PAID') {
+        return res.status(200).json(
+          formatResponse(true, 'Payment already verified for this order.', order)
+        );
+      }
+
+      if (order.orderStatus === 'CANCELLED') {
+        return res.status(400).json(
+          formatResponse(false, 'Cannot verify payment for a cancelled order.')
+        );
       }
 
       // Update Order as PAID and PROCESSING
@@ -335,22 +373,24 @@ class OrderController {
         return res.status(400).json(formatResponse(false, `Order cannot be cancelled because its status is "${order.orderStatus}".`));
       }
 
-      // Restore Product & Variant Stock if order was paid or processing
-      for (const item of order.items) {
-        if (item.variantId) {
-          try {
-            await prisma.productVariant.update({
-              where: { id: item.variantId },
-              data: { stock: { increment: item.quantity } }
-            });
-          } catch (varErr) {
-            Logger.error(`Failed to restore variant ${item.variantId} stock: ${varErr.message}`);
+      // Restore Product & Variant Stock only if order was already PAID (stock was decremented on verifyPayment)
+      if (order.paymentStatus === 'PAID') {
+        for (const item of order.items) {
+          if (item.variantId) {
+            try {
+              await prisma.productVariant.update({
+                where: { id: item.variantId },
+                data: { stock: { increment: item.quantity } }
+              });
+            } catch (varErr) {
+              Logger.error(`Failed to restore variant ${item.variantId} stock: ${varErr.message}`);
+            }
           }
+          await prisma.product.update({
+            where: { id: item.productId },
+            data: { stock: { increment: item.quantity } }
+          });
         }
-        await prisma.product.update({
-          where: { id: item.productId },
-          data: { stock: { increment: item.quantity } }
-        });
       }
 
       const cancelledOrder = await prisma.order.update({

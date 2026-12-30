@@ -1,6 +1,8 @@
 const express = require('express');
 const AddressController = require('../controllers/Address.controller');
 const verifyToken = require('../middleware/Auth.middleware');
+const { validateBody } = require('../middleware/Validate.middleware');
+const { addressSchemas } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -69,7 +71,7 @@ router.get('/', verifyToken, AddressController.getUserAddresses);
  *       201:
  *         description: Address added successfully
  */
-router.post('/', verifyToken, AddressController.createAddress);
+router.post('/', verifyToken, validateBody(addressSchemas.create), AddressController.createAddress);
 
 /**
  * @swagger
@@ -109,7 +111,7 @@ router.post('/', verifyToken, AddressController.createAddress);
  *       200:
  *         description: Address updated
  */
-router.put('/:id', verifyToken, AddressController.updateAddress);
+router.put('/:id', verifyToken, validateBody(addressSchemas.update, { allowAtLeastOne: true }), AddressController.updateAddress);
 
 /**
  * @swagger

@@ -1,6 +1,6 @@
 const express = require('express');
 const DashboardController = require('../controllers/Dashboard.controller');
-const verifyToken = require('../middleware/Auth.middleware');
+const { verifyToken, requireAdmin } = require('../middleware/Auth.middleware');
 
 const router = express.Router();
 
@@ -23,6 +23,6 @@ const router = express.Router();
  *       200:
  *         description: Full store analytics dataset
  */
-router.get('/analytics', verifyToken, DashboardController.getAnalytics);
+router.get('/analytics', verifyToken, requireAdmin, DashboardController.getAnalytics);
 
 module.exports = router;
