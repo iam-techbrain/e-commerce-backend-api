@@ -10,10 +10,17 @@ const env_1 = require("../config/env");
 const logger_1 = require("../lib/logger");
 const redis_1 = require("../lib/redis");
 const transporter = env_1.env.SMTP_USER && env_1.env.SMTP_PASS
-    ? nodemailer_1.default.createTransport({
-        service: 'gmail',
-        auth: { user: env_1.env.SMTP_USER, pass: env_1.env.SMTP_PASS }
-    })
+    ? env_1.env.SMTP_HOST
+        ? nodemailer_1.default.createTransport({
+            host: env_1.env.SMTP_HOST,
+            port: env_1.env.SMTP_PORT,
+            secure: env_1.env.SMTP_PORT === 465,
+            auth: { user: env_1.env.SMTP_USER, pass: env_1.env.SMTP_PASS }
+        })
+        : nodemailer_1.default.createTransport({
+            service: 'gmail',
+            auth: { user: env_1.env.SMTP_USER, pass: env_1.env.SMTP_PASS }
+        })
     : null;
 const processEmailJob = async (payload) => {
     const subject = payload.type === 'ORDER_CONFIRMATION'

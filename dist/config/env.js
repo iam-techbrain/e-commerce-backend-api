@@ -30,6 +30,8 @@ const envSchema = zod_1.z.object({
     RAZORPAY_KEY_ID: zod_1.z.string().default(''),
     RAZORPAY_KEY_SECRET: zod_1.z.string().default(''),
     SUPPORT_EMAIL: zod_1.z.string().default('support@example.com'),
+    SMTP_HOST: zod_1.z.string().default(''),
+    SMTP_PORT: zod_1.z.coerce.number().int().positive().default(587),
     SMTP_USER: zod_1.z.string().default(''),
     SMTP_PASS: zod_1.z.string().default(''),
     SENTRY_DSN: zod_1.z.string().default('')

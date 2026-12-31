@@ -15,10 +15,17 @@ export interface EmailJobPayload {
 
 const transporter =
   env.SMTP_USER && env.SMTP_PASS
-    ? nodemailer.createTransport({
-        service: 'gmail',
-        auth: { user: env.SMTP_USER, pass: env.SMTP_PASS }
-      })
+    ? env.SMTP_HOST
+      ? nodemailer.createTransport({
+          host: env.SMTP_HOST,
+          port: env.SMTP_PORT,
+          secure: env.SMTP_PORT === 465,
+          auth: { user: env.SMTP_USER, pass: env.SMTP_PASS }
+        })
+      : nodemailer.createTransport({
+          service: 'gmail',
+          auth: { user: env.SMTP_USER, pass: env.SMTP_PASS }
+        })
     : null;
 
 const processEmailJob = async (payload: EmailJobPayload): Promise<void> => {

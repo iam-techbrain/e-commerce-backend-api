@@ -72,6 +72,11 @@ const createApp = () => {
     app.get('/health', (_req, res) => {
         res.status(200).json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
     });
+    if (env_1.env.NODE_ENV !== 'production') {
+        app.get('/debug-sentry', (_req, _res) => {
+            throw new Error('My first Sentry error!');
+        });
+    }
     (0, routes_1.registerRoutes)(app);
     // 404 Fallback
     app.use((req, res) => {

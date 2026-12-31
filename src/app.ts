@@ -80,6 +80,12 @@ export const createApp = () => {
     res.status(200).json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
   });
 
+  if (env.NODE_ENV !== 'production') {
+    app.get('/debug-sentry', (_req, _res) => {
+      throw new Error('My first Sentry error!');
+    });
+  }
+
   registerRoutes(app);
 
   // 404 Fallback
