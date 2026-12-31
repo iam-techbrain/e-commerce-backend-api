@@ -11,9 +11,9 @@ export interface PaginationMeta {
 
 export interface ApiResponse<T = unknown> {
   success: boolean;
+  data: T | null;
   message: string;
-  data?: T;
-  error?: unknown;
+  error_message: unknown;
   pagination?: PaginationMeta;
 }
 
@@ -21,13 +21,13 @@ export const formatResponse = <T = unknown>(
   success: boolean,
   message: string,
   data: T | null = null,
-  error: unknown = null,
+  error_message: unknown = null,
   pagination: PaginationMeta | null = null
 ): ApiResponse<T> => ({
   success,
+  data,
   message,
-  ...(data !== null && { data }),
-  ...(error !== null && { error }),
+  error_message,
   ...(pagination !== null && { pagination })
 });
 

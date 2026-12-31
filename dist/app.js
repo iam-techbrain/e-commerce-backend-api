@@ -19,6 +19,7 @@ const logger_1 = require("./lib/logger");
 const metrics_1 = require("./lib/metrics");
 const error_middleware_1 = require("./middleware/error.middleware");
 const routes_1 = require("./routes");
+const response_1 = require("./utils/response");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const swaggerSpec = require('../app/config/swagger.config');
 const createApp = () => {
@@ -59,18 +60,19 @@ const createApp = () => {
         res.send(await metrics_1.register.metrics());
     });
     app.get('/', (_req, res) => {
-        res.json({
-            success: true,
-            message: 'Welcome to Enterprise SaaS E-Commerce Production API',
+        res.json((0, response_1.formatResponse)(true, 'Welcome to Enterprise SaaS E-Commerce Production API', {
             documentation: '/api-docs',
             oauthBasePath: '/api/oauth',
             metrics: '/metrics',
             environment: env_1.env.NODE_ENV,
             version: '2.0.0'
-        });
+        }));
     });
     app.get('/health', (_req, res) => {
-        res.status(200).json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
+        res.status(200).json((0, response_1.formatResponse)(true, 'Server is healthy', {
+            status: 'ok',
+            timestamp: new Date().toISOString()
+        }));
     });
     if (env_1.env.NODE_ENV !== 'production') {
         app.get('/debug-sentry', (_req, _res) => {
@@ -80,10 +82,9 @@ const createApp = () => {
     (0, routes_1.registerRoutes)(app);
     // 404 Fallback
     app.use((req, res) => {
-        res.status(404).json({
-            success: false,
-            message: `Endpoint Not Found: ${req.method} ${req.originalUrl}`
-        });
+        res
+            .status(404)
+            .json((0, response_1.formatResponse)(false, 'Endpoint Not Found', null, `Endpoint Not Found: ${req.method} ${req.originalUrl}`));
     });
     app.use(error_middleware_1.errorHandler);
     return app;

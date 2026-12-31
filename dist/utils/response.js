@@ -5,11 +5,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteUploadedFile = exports.formatResponse = void 0;
 const fs_1 = __importDefault(require("fs"));
-const formatResponse = (success, message, data = null, error = null, pagination = null) => ({
+const formatResponse = (success, message, data = null, error_message = null, pagination = null) => ({
     success,
+    data,
     message,
-    ...(data !== null && { data }),
-    ...(error !== null && { error }),
+    error_message,
     ...(pagination !== null && { pagination })
 });
 exports.formatResponse = formatResponse;

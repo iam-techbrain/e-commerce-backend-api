@@ -14,10 +14,12 @@ describe('Production API Smoke, Security & Zod Validation Tests', () => {
     expect(res.headers['x-content-type-options']).toBe('nosniff');
   });
 
-  it('GET /health returns 200 ok', async () => {
+  it('GET /health returns 200 ok with standard response format', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('ok');
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.status).toBe('ok');
+    expect(res.body.error_message).toBeNull();
   });
 
   it('GET /metrics exposes Prometheus metrics', async () => {
